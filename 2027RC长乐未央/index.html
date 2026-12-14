@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长乐未秧 · 智慧农业任务赛 | ROBOCON 2027</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="three.min.js"></script><script defer src="field.js"></script><script defer src="guide.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="#demo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none"><rect width="40" height="40" rx="12" fill="#135643"/><path fill="#dbef82" d="M19 26C8 26 7 18 7 12c9 0 14 4 12 14ZM21 21C20 11 25 8 34 7c0 8-4 14-13 14Z"/><path d="M20 32V22" stroke="#dbef82" stroke-width="3"/></svg> ROBOCON <small>2027</small></a>
+<nav><a href="#demo">任务演示</a><a href="#rules">规则详解</a><a href="#score">计分试算</a></nav><a class="pdf" href="规则原文.pdf" target="_blank">规则原文 ↗</a></div></header>
+<main class="wrap" id="demo">
+<section class="hero"><div><div class="eyebrow">智慧农业任务赛　 /　规则 V1.0</div><h1>长乐未秧</h1><p>从棚架到回收箱，观察一台全自动机器人如何完成清园。</p></div>
+<div class="stats"><div><small>比赛时限</small><strong>05:00</strong></div><div><small>本队藤蔓</small><strong>5 <em>根</em></strong></div><div><small>总分上限</small><strong>130 <em>分</em></strong></div></div></section>
+<div class="layout">
+<section class="panel" id="player">
+<div id="stage">
+<canvas id="scene" aria-label="三维场地，可拖动视角和点击区域"></canvas>
+<div class="top"><div class="tabs" id="views"><button data-view="orbit" class="sel">三维</button><button data-view="top">俯视</button><button data-view="follow">跟随</button></div>
+<div class="group"><button id="route" aria-pressed="true">⤳ 路线</button><button id="full" aria-label="切换全屏" title="切换全屏">⛶</button></div></div>
+<div id="labels"></div><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="home">复位</button></div>
+<div id="hint">拖动旋转 · 右键平移 · 滚轮缩放 · 点击看规则</div>
+<div id="tip" hidden><button aria-label="关闭" id="close">×</button><b></b><p></p><a target="_blank"></a></div>
+</div>
+<div class="transport"><div class="time"><b id="clock">00:00</b><input type="range" id="seek" min="0" step=".01" value="0" aria-label="播放进度"><span id="end"></span></div>
+<div class="controls"><button class="dark" id="play">▶ 播放</button><button id="prev" aria-label="上一步" title="上一步">❮</button><button id="next" aria-label="下一步" title="下一步">❯</button><button id="reset" title="从头开始" aria-label="重置">↺</button><span id="caption"></span><select id="speed" aria-label="演示速度"><option>0.5×</option><option>1×</option><option selected>2×</option><option>4×</option><option>8×</option></select></div></div>
+</section>
+<aside class="panel">
+<div class="progress"><div><small>场上分 A</small><div class="points"><strong id="points">0</strong> / 110</div></div><div><small>完整回收 <b id="count"></b></small><div id="vines"></div></div></div>
+<div class="current"><div class="row"><span id="step"></span><a id="ref" target="_blank"></a></div><h3 id="task"></h3><p id="explain"></p></div>
+<div class="row listTitle"><b>任务时间线</b><small>点击跳转</small></div><div id="steps"></div>
+</aside></div>
+<section class="panel plan"><div class="row"><h2>回收路线对比</h2><select id="side" aria-label="演示队色"><option>红方场地</option><option>蓝方场地</option></select></div>
+<p>§4.3.6 允许同时处理多根。点击方案切换演示，比较不同容量所需的往返路程。</p>
+<div id="plans"></div><div id="analysis"></div>
+<details><summary>路线与时间如何估算？</summary><p id="basis"></p></details></section>
+<section id="rules"><div class="sectionTitle"><div><div class="eyebrow">01　/　RULES</div><h2>规则详解</h2></div><button id="expand">全部展开</button></div>
+<div id="rulesList"></div></section>
+<section id="score"><div class="sectionTitle"><div><div class="eyebrow">02　/　SCORING</div><h2>计分试算</h2></div><button id="clear">清空试算</button></div>
+<div class="layout"><div class="panel form"><div class="row"><h3>场上任务 A</h3><button id="fill">填入当前演示</button></div><div id="a"></div>
+<p>只填有效成绩。终场仍夹持或悬空的藤蔓只计取下分。重试时已带走、未放入的藤蔓三项均不计。这里的卷取数只填裁判最终认可的根数。</p>
+<details><summary>技术报告 B · 逐项试算（20 分）</summary><p>每个评分点充分、有依据计 1 分，基本具备但说明不足计 0.5 分，其余 0 分。</p><label><input type="checkbox" id="late"> 未提交或逾期提交，B 计 0 分</label><div id="b"></div></details>
+<h3>罚分与判罚</h3><div id="penalty"></div><label><input type="checkbox" id="invalid"> 本场成绩被取消或判定无成绩</label></div>
+<div class="panel result"><small>预计总分</small><div><strong id="total">0</strong> / 130</div><div id="math"></div><p>总分为 A ＋ B − 罚分，最低为 0。同一连续违规只罚一次，违规得分无效，已罚分保留。</p><a href="规则原文.pdf#page=9" target="_blank">查看计分表 ↗</a></div></div></section>
+<footer>第二十六届全国大学生机器人大赛 · 智慧农业任务赛　/　单机教学模拟，正式判定以组委会最新规则及现场裁判为准。</footer>
+</main></body></html>
