@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>女娲补天 · 四机竞技场</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/three.min.js"></script>
+<script defer src="/field.js"></script>
+<script defer src="/duel.js"></script>
+<script defer src="/strategy.js"></script>
+<script defer src="/scene.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+  <div id="stage">
+    <canvas id="scene" tabindex="0" aria-label="三维竞技场，拖动平移，右键旋转，滚轮缩放，单击操作"></canvas>
+    <svg id="target-outline" aria-hidden="true"><polygon/></svg>
+    <div id="brand"><b>RC</b> 女娲补天 <small>四机竞技场</small></div>
+    <div id="score" hidden>
+      <div class="red"><span>红队</span><strong id="redScore">0</strong><small id="redStone"></small></div>
+      <div class="clock"><b id="clock">03:00</b><small id="phase">赛前准备</small></div>
+      <div class="blue"><span>蓝队</span><strong id="blueScore">0</strong><small id="blueStone"></small></div>
+    </div>
+    <div id="view">
+      <select id="camera" aria-label="镜头">
+        <option value="free">自由视角</option>
+        <option value="tr">跟随 TR</option>
+        <option value="br">跟随 BR</option>
+      </select>
+      <button id="zoom-in" title="放大">＋</button><button id="zoom-out" title="缩小">−</button>
+      <button id="home-view">复位</button>
+      <button id="help">操作说明</button>
+    </div>
+    <div id="tip">拖动平移　右键旋转　滚轮缩放　双击设置旋转中心</div>
+    <div id="status" hidden>
+      <div id="seat-label"></div>
+      <div id="task"></div>
+      <button id="retry">重试</button>
+      <button id="details">赛况</button>
+    </div>
+    <div id="event" hidden></div>
+    <div id="actions" hidden></div>
+  </div>
+  <aside id="lobby">
+    <header><div><p class="kicker">ROBOCON · 竞技赛 V2</p><h1 id="title">赛前设置</h1></div><a href="/api" target="_blank">API 接口 ↗</a></header>
+    <div id="join">
+      <form id="join-form"><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="六位房间码" aria-label="房间码" required><button>加入房间</button></form>
+      <p id="guest" hidden>输入房主提供的房间码，再选择手动席位。</p>
+    </div>
+    <div id="setup" hidden>
+      <div id="presets"><button data-preset="four">四人</button><button data-preset="two">双人</button><button data-preset="one">人机</button><button data-preset="ai">AI 对战</button></div>
+      <div id="configs"></div>
+      <p id="rules"></p>
+      <p class="sub">模型密钥仅在主机填写，存于本场服务进程内存。开赛后按各席位独立调用，可能产生服务商费用。</p>
+      <button id="create" class="primary">创建房间</button>
+    </div>
+    <div id="waiting" hidden>
+      <div class="idline">房间码 <strong id="room-code"></strong><button id="copy">复制</button></div>
+      <div id="addresses"></div>
+      <p id="mode"></p>
+      <h3>选择你的席位</h3><div id="players"></div>
+      <div id="tokens"></div>
+      <button id="start" class="primary" hidden>发令开赛</button>
+      <button id="exit">离开房间</button>
+    </div>
+  </aside>
+</main>
+<div id="message" role="alert" hidden></div>
+<dialog id="info"><button id="dismiss">关闭</button><div id="content"></div></dialog>
+</body></html>

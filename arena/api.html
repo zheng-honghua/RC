@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>竞技场控制接口</title>
+<style>
+body{max-width:850px;margin:30px auto;padding:0 20px;font:16px/1.75 system-ui;color:#173e35;background:#f7f9f4}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#193d35;color:#f5faf8;padding:16px;border-radius:12px}
+code{overflow-wrap:anywhere}td,th{padding:9px;text-align:left;border-bottom:1px solid #c9d8cd}
+a{color:#215d4c}
+</style></head><body>
+<a href="/">返回竞技场</a>
+<h1>外部控制与模型接入</h1>
+<p>房主在本机选择四个席位的控制方式。内置模型接入使用 OpenAI 或 DeepSeek 的 Chat Completions 接口。填写账户可用的模型全名和对应密钥。每席单独请求，开赛后才会调用。超时 10 秒或模型输出无效时本次使用本地策略，连续三次失败后本场切回本地策略，赛况中会显示提示。</p>
+<p>自编 AI 请选择“自动 · 外部程序”。每个席位有独立的 Bearer 令牌，在创建房间后由房主查看。令牌用于本地裁判服务。模型服务商的 API Key 只交给调用模型的进程。局域网连接使用 HTTP，适用于可信局域网。正式赛两机程序各自独立，禁止相互传递消息。</p>
+<h2>观测与动作</h2>
+<p>下例在主机运行，将房间号和席位令牌替换为大厅内的值。跨设备时改用房主的局域网 IP。使用标准库即可运行。</p>
+<pre>import json, urllib.request
+base = "http://127.0.0.1:8787/v1/rooms/123456/"
+headers = {"Authorization": "Bearer 替换为外部程序令牌",
+           "Content-Type": "application/json"}
+
+def call(name, body=None):
+    data = None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(base + name, data, headers)
+    with urllib.request.urlopen(request, timeout=3) as response:
+        return json.load(response)
+
+view = call("observe")
+print(view)
+if view["phase"] == "running" and not view["busy"]:
+    options = [a for a in view["actions"] if a != "retry"]
+    if options:
+        print(call("action", {"sequence": view["sequence"],
+                              "action": options[0]}))</pre>
+<p><code>GET /v1/rooms/{id}/observe</code> 返回当前席位观测。程序可每 200 毫秒轮询一次。<code>POST /v1/rooms/{id}/action</code> 需要 JSON。每条已接受的动作都会递增 sequence，重复发送旧序号、越界、越权或资源状态变化会收到 HTTP 400 和中文 error。重新获取观测后再决策。</p>
+<table><tr><th>字段</th><th>含义</th></tr>
+<tr><td>phase / remaining / scores / qualification</td><td>比赛状态、剩余秒数、公开分项分数和取石资格。lobby 等待，running 比赛中，finished 终场。</td></tr>
+<tr><td>side / role / position / load</td><td>本机队色、角色、平面坐标、当前载荷。左上西北角为原点，向东、向南递增，每单位 100 mm。box 为大箱，cap 为塔顶，stone 为五色石。</td></tr>
+<tr><td>towers / nearby / transfer</td><td>塔位坐标、层级、专属队与从下到上的颜色，附近车的位置以及可见的己方传递区物料。visible 为当前是否在模拟观察范围内，seen 为上次看见时已过秒数，未观测目标不提供即时层信息。</td></tr>
+<tr><td>stock / caps / stone</td><td>TR 操作员可观察到的己方库存、剩余公共塔顶数和五色石状态。ground 在北侧，held 已取走，red 或 blue 表示安放成功。</td></tr>
+<tr><td>busy / task / notice / actions</td><td>本机是否忙、当前动作、提醒、可选任务。BR 自主控制读取本机定位与载荷、5.8 米范围内的场地对象和公开记分。TR 使用人类操作员观察口径。距离为模拟设定，按平面距离估计，未模拟相机遮挡与传感器噪声。</td></tr></table>
+<h2>动作字典</h2>
+<p>TR 可选 <code>kit</code> 两箱一顶、<code>boxes</code> 三箱、<code>mix</code> 一箱两顶、<code>caps</code> 三顶、<code>box</code> 一箱、<code>cap</code> 一顶、<code>stone</code> 单独运石、<code>return</code> 重试后送回载荷。每趟含取件、行驶和交接。传递区模拟为四件容量，启动时每队 12 箱。</p>
+<p>BR 可选 <code>build:r3</code> 等建塔任务，每趟最多两件；<code>flip:b3</code> 等翻顶任务；<code>placeStone</code> 放石。以 actions 当前返回的塔位编号为准。翻顶途中可继续提交其他可用塔位，每次用最新 sequence。flips 按顺序列出当前和后续目标，重试会清空队列。两机均可使用 <code>move:35,55</code> 前往合法坐标，<code>retry</code> 申请模拟裁判重试。手动 BR 仅用于训练。空闲时可不发动作。</p>
+<p>服务端校验场地、载荷、塔件顺序、取石、车辆占位和计分。非法请求在执行前被拒绝。模拟裁判自动批准主动重试，物理损坏、故意妨碍、人员违规和技术表现等需要真人判定。到时按竞技赛正文第 9 节判胜。</p>
+<p>模型接口参考 <a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">OpenAI Chat Completions</a> 和 <a href="https://api-docs.deepseek.com/api/create-chat-completion">DeepSeek Chat Completion</a>。</p></body></html>

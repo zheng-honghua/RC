@@ -1,0 +1,63 @@
+:root{font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:#18372e;--ink:#173e35;--line:#dbe3da;--side:385px;--red:#ad3728;--blue:#25599c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,main{margin:0;height:100dvh;overflow:hidden;background:#e6ede3}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit;border:1px solid #ccd9cf;border-radius:9px;background:#fffefa;padding:8px 11px;max-width:100%}
+button,select{cursor:pointer}button:hover{background:#e1eddf}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d08835}
+a{color:var(--ink)}button.primary,#presets .active{color:white;background:var(--ink);border-color:var(--ink)}
+.primary{width:100%;font-weight:700;padding:12px;font-size:16px}
+#stage{position:fixed;inset:0 var(--side) 0 0;transition:right .48s ease;background:radial-gradient(#819d8960 .8px,transparent 1px) 0 0/16px 16px,radial-gradient(ellipse at center,#f4f7ef,#dbe8dc)}
+#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+#brand,#view,#tip,#status,#event,#score{position:absolute;display:flex;align-items:center;gap:8px}
+#brand{left:20px;top:20px;font-size:18px;font-weight:bold}#brand b{background:var(--ink);color:white;border-radius:10px;padding:6px 9px;font:800 17px system-ui}#brand small{font-weight:500;font-size:12px}
+#view{right:16px;bottom:18px;gap:4px;flex-wrap:wrap;justify-content:flex-end}#view button,#view select{padding:7px 9px}
+#tip{left:17px;bottom:24px;font-size:12px;color:#395348}
+#lobby{position:fixed;top:0;bottom:0;right:0;width:var(--side);max-width:100%;overflow:auto;background:#fbfcf7;border-left:1px solid #d6dfd2;padding:22px;transition:transform .48s ease}
+.playing #lobby{transform:translateX(101%);visibility:hidden;transition:transform .48s ease,visibility 0s .48s}
+.playing #stage{right:0}.playing #tip,.playing #brand{display:none}
+header,.idline,#join-form,#presets,.seat-head,.seat-row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header a,.kicker,.sub,#addresses,#guest{font-size:12px;color:#53695e}.kicker{letter-spacing:.06em;font-weight:600}h1{font-size:25px}
+#join-form{margin:15px 0}#join-form input{min-width:0;flex:1}#presets button{flex:1;padding-inline:3px}
+.config,.seat-row{background:white;border:1px solid var(--line);border-radius:12px;padding:11px;margin:9px 0}
+.red{color:var(--red)}.blue{color:var(--blue)}.config select{padding:6px 8px;font-size:13px}
+.extra{display:grid;gap:5px;margin-top:7px}.extra input{width:100%}
+#rules,#mode{background:#e4efe4;border-radius:9px;padding:10px 12px;font-size:13px;margin-block:12px}
+#rules.warn,#mode.warn{background:#ffead1;color:#824117}
+.sub{margin-bottom:12px}
+.idline{margin:18px 0 10px}.idline strong{font:750 26px system-ui;letter-spacing:.1em}
+#addresses a{display:block;overflow-wrap:anywhere}
+#exit{margin-top:12px;width:100%}
+#tokens input{width:100%;font:12px monospace;margin-bottom:8px}
+#score{top:13px;left:50%;transform:translateX(-50%);gap:0;background:#fffefaef;border:1px solid #fff;border-radius:15px;box-shadow:0 5px 18px #18372e14;overflow:hidden;pointer-events:none}
+#score>div{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px;padding:6px 16px;min-width:129px;font-weight:700}
+#score .red{border-top:4px solid #ca483b}#score .blue{border-top:4px solid #356ac4}
+#score strong,.clock b{font:750 24px system-ui;font-variant-numeric:tabular-nums}
+#score small{font-size:11px;font-weight:500;grid-column:1/-1}
+#score .clock{display:flex;flex-direction:column;min-width:110px;color:white;background:var(--ink)}
+#status,#event,#actions,#message{background:#fffefaee;border:1px solid white;border-radius:12px;padding:9px 13px;box-shadow:0 4px 18px #1c3d321c}
+#status{left:15px;bottom:16px;flex-wrap:wrap;max-width:calc(100% - 350px);gap:9px}
+#seat-label{font-weight:700}#task{font-size:12px;white-space:pre-line}
+#event{left:15px;top:15px;max-width:calc(50% - 220px);font-size:12px;pointer-events:none}
+#actions{position:fixed;z-index:4;display:grid;gap:5px;max-width:90vw}#actions strong{padding:3px}
+#message{position:fixed;top:100px;left:50%;transform:translateX(-50%);background:#fff0d8;color:#793111;border-color:#dbaf77;z-index:8;max-width:92%;width:max-content}
+dialog{background:#fffefa;color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(510px,94vw);max-height:83dvh;padding:22px}
+dialog::backdrop{background:#0a271d5c}#dismiss{float:right}dialog h2{font-size:21px;margin-bottom:14px}dialog p{margin:8px 0}dialog button{margin:5px 3px}
+@media(max-width:1100px){#tip,#event{display:none}#status{max-width:calc(100% - 320px)}}
+@media(max-width:780px){
+:root{--side:100%}#stage{right:0}#lobby{border:0}#status{bottom:8px;left:6px;right:6px;max-width:none;justify-content:center;padding:6px;gap:5px}
+#view{bottom:auto;top:87px;left:0;right:0;justify-content:center}#view button,#view select,#status button{font-size:12px;padding:6px}
+#score>div{min-width:100px;padding:6px;column-gap:5px}#score .clock{min-width:86px}#score strong,.clock b{font-size:21px}
+#task{max-width:50vw}#message{top:135px}
+}
+@media(prefers-reduced-motion:reduce){#stage,#lobby{transition:none!important}}
+#target-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#target-outline polygon{fill:#ffffff13;stroke:white;stroke-width:2.5;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 1px 2px #163331bb) drop-shadow(0 0 3px white);animation:breathe 1.15s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.58;transform:scale(1)}to{opacity:1;transform:scale(1.075)}}
+@media(prefers-reduced-motion:reduce){#target-outline polygon{animation:none}}
+@media(hover:hover){
+  #stage :is(button:enabled,select):hover,#actions button:enabled:hover{outline:2px solid white;outline-offset:1px;box-shadow:0 0 6px #213b3266}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #stage :is(button:enabled,select):hover,#actions button:enabled:hover{animation:control-pulse .9s ease-in-out infinite alternate}
+}
+@keyframes control-pulse{to{outline-offset:4px;outline-color:#ffffff99}}

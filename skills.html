@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e38">
+  <title>女娲补天 · 技能挑战赛规则手册</title>
+  <link rel="stylesheet" href="rules-assets/styles.css">
+  <script defer src="rules-assets/rules.js"></script>
+  <script defer src="rules-assets/field.js"></script>
+  <script defer src="rules-assets/three.min.js"></script>
+  <script defer src="rules-assets/scene.js"></script>
+  <script defer src="rules-assets/strategy.js"></script>
+  <script defer src="rules-assets/app.js"></script>
+</head>
+<body data-mode="skills">
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="competition.html" aria-label="ROBOCON 规则手册首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>ROBOCON</strong><small>规则手册</small></span>
+      </a>
+      <nav class="mode-nav" aria-label="选择赛事">
+        <a href="competition.html">竞技赛 <span>V2</span></a>
+        <a href="skills.html" aria-current="page">技能挑战赛 <span>V1</span></a>
+      </nav>
+      <a class="source top-source" href="ABUIABA9GAAgoczr1gYouqvNrAI.pdf" target="_blank" rel="noopener">规则原文 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> 第二十六届全国大学生机器人大赛</p>
+        <div class="title-line"><h1 id="page-title">女娲补天</h1><span class="mode-tag">技能挑战赛 V1</span></div>
+        <p class="lede">在本队的半场内完成搬运与建塔。用四个塔位和额外搬运争取更高得分。</p>
+      </div>
+      <dl class="facts"><div><dt>比赛上限</dt><dd>180 <small>秒</small></dd></div><div><dt>建塔位置</dt><dd>4 <small>处 / 队</small></dd></div><div><dt>可用塔顶</dt><dd>5 <small>个 / 队</small></dd></div></dl>
+    </section>
+    <section class="simulator" aria-labelledby="sim-title">
+      <div class="section-head">
+        <div><h2 id="sim-title">场地与任务演示</h2><p>点击场地区域查看规则，或播放两台机器人的任务路线。</p></div>
+        <div class="local-nav"><a href="#rules">规则细则 <span aria-hidden="true">↓</span></a><a href="#scoring">计分试算 <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <div class="strategy card">
+        <div class="plan-head"><div><h3 id="plan-title"></h3><p id="plan-detail"></p></div>
+          <select id="plan" aria-label="选择演示方案"></select>
+        </div>
+        <details><summary>查看路线比较与用时假设</summary>
+          <div id="comparison"></div>
+          <p>大箱指塔基或中段。以每批 3 件、BR 每次最多 2 件计算。用时为俯视路线长度除以设定速度，另计每件取料或放置、每批交接和 BR 取货的耗时。坡道、三级阶梯、L2 单级阶梯每次另加 1、2、1 秒。假设通道空闲、无重试、可从 L1 放置 L2 大箱，未计转向加减速和对手干扰。</p>
+          <div class="rates">
+            <label>TR 米/秒 <input id="tr-speed" type="number" min=".1" max="6" step=".1" value="1.5"></label>
+            <label>BR 米/秒 <input id="br-speed" type="number" min=".1" max="6" step=".1" value="1.2"></label>
+            <label>取放秒数 <input id="handling" type="number" min=".1" max="30" step=".1" value="1.5"></label>
+            <button type="button" id="recalculate" class="plain-button">重算并选最快</button>
+          </div>
+          <p>按场上物品状态独立判断，禁止双机通信。三维动画按步骤压缩时间。逐步教学保留原演示节奏。</p>
+        </details>
+      </div>
+      <div class="sim-grid">
+        <div class="card field-card">
+          <div class="field-heading">
+            <div><h3>比赛场地</h3><p><span id="view-hint">俯视示意 · 上方为北</span></p></div>
+            <div class="field-tools">
+              <div class="segment" role="group" aria-label="选择演示半场">
+                <button type="button" id="red-team" aria-pressed="true"><i class="dot red"></i>红队</button>
+                <button type="button" id="blue-team" aria-pressed="false"><i class="dot blue"></i>蓝队</button>
+              </div>
+              <button type="button" class="route-button" id="routes" aria-pressed="true" title="显示或隐藏路线"><span aria-hidden="true">⤳</span> 路线</button>
+            </div>
+          </div>
+          <div class="view-bar">
+            <div class="segment">
+              <button id="view3d" aria-pressed="false">三维场地</button>
+              <button id="view2d" aria-pressed="true">俯视图</button>
+            </div>
+            <select id="camera" aria-label="镜头跟随" hidden>
+              <option value="free">自由视角</option>
+              <option value="tr">跟随 TR</option>
+              <option value="br">跟随 BR</option>
+            </select>
+          </div>
+          <div class="board">
+            <canvas hidden id="scene" tabindex="0" aria-label="三维比赛场地，拖动旋转，双指缩放，方向键旋转，加减键缩放"></canvas>
+            <div id="orbit" hidden>
+              <button id="zoom-in" aria-label="放大">+</button>
+              <button id="zoom-out" aria-label="缩小">−</button>
+              <button id="home-view">复位</button>
+            </div>
+            <canvas id="arena" width="900" height="740" aria-label="技能挑战赛场地俯视示意。可用下方场地区域选单查看各区域规则。">浏览器需要支持 Canvas 才能显示场地动画。</canvas>
+          </div>
+          <div class="mobile-playback" aria-label="场地播放控制">
+            <button class="play" type="button" id="mobile-play"><span id="mobile-play-icon" aria-hidden="true">▶</span><span id="mobile-play-label">播放</span></button>
+            <button class="icon-button" type="button" id="mobile-previous" aria-label="上一步">←</button>
+            <button class="icon-button" type="button" id="mobile-next" aria-label="下一步">→</button>
+            <span id="mobile-step"></span>
+          </div>
+          <div class="legend" aria-label="图例">
+            <span><b class="legend-marker tr">T</b> 搬运机器人 TR</span>
+            <span><b class="legend-marker br">B</b> 建筑机器人 BR</span>
+            <span><i class="tower-key"></i> 建塔处</span>
+            <span><i class="transfer-key"></i> 传递区</span>
+          </div>
+          <div class="area-info">
+            <label class="area-label" for="area-select">场地导览</label>
+            <select id="area-select"></select>
+            <p id="area-detail"></p>
+            <a class="source area-link" href="ABUIABA9GAAgoczr1gYouqvNrAI.pdf#page=3" target="_blank" rel="noopener">查看原场地图 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <aside class="card demo-card" aria-label="演示控制">
+          <div class="demo-header">
+            <div><h3>任务路线</h3><p id="demo-side">红队 · 单队示例</p></div>
+            <span class="step-count" id="step-count"></span>
+          </div>
+          <div class="stage" aria-live="polite" aria-atomic="true">
+            <span id="stage-role" class="role-tag"></span>
+            <h4 id="stage-title"></h4>
+            <p id="stage-detail"></p>
+            <span id="stage-ref" class="stage-ref"></span>
+          </div>
+          <div class="demo-controls">
+            <div class="button-row">
+              <button class="play" type="button" id="play"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">播放</span></button>
+              <button class="icon-button" type="button" id="previous" aria-label="上一步" title="上一步">←</button>
+              <button class="icon-button" type="button" id="next" aria-label="下一步" title="下一步">→</button>
+              <button class="icon-button" type="button" id="reset" aria-label="重置演示" title="重置演示">↺</button>
+              <select id="speed" aria-label="播放速度">
+                <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+              </select>
+            </div>
+            <label for="timeline" class="sr-only">跳转到演示步骤</label>
+            <input id="timeline" type="range" min="0" max="1" value="0">
+          </div>
+          <ol id="chapters" class="chapters" aria-label="跳转到任务步骤"></ol>
+          <dl class="demo-stats">
+            <div><dt>示例全塔</dt><dd id="tower-progress"></dd></div>
+            <div><dt>示例累计</dt><dd><span id="demo-score">0</span> <small>分</small></dd></div>
+          </dl>
+          <p class="demo-note">轨迹与节奏为规则演示。</p>
+        </aside>
+      </div>
+      <noscript><p class="noscript">开启 JavaScript 可播放场地演示和进行计分试算。<a href="ABUIABA9GAAgoczr1gYouqvNrAI.pdf">查看规则 PDF</a>。</p></noscript>
+    </section>
+    <section id="rules" class="rules-section" aria-labelledby="rules-title">
+      <div class="section-head">
+        <div><h2 id="rules-title">规则细则</h2><p>先看技能赛的专门规定，再查沿用的竞技赛条款。</p></div>
+      </div>
+      <div class="rule-tools">
+        <label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">搜索规则</span><input id="rule-search" type="search" placeholder="搜索规则、条款号或关键词"></label>
+        <button type="button" class="plain-button" id="expand-rules">展开全部</button>
+      </div>
+      <div id="rule-categories" class="categories" role="group" aria-label="规则分类"></div>
+      <p class="sr-only" id="rule-status" aria-live="polite"></p>
+      <div id="rule-list" class="rule-list"></div>
+    </section>
+    <section id="scoring" class="scoring-section" aria-labelledby="scoring-title">
+      <div class="section-head">
+        <div><h2 id="scoring-title">计分试算</h2><p>按赛后记分表输入单队的有效数量，自动求和。</p></div>
+        <a class="source" href="ABUIABA9GAAgoczr1gYouqvNrAI.pdf#page=5" target="_blank" rel="noopener">原版记分表 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="score-grid">
+        <div class="card score-table-wrap"><table class="score-table">
+          <caption class="sr-only">技能挑战赛赛后记分表试算</caption>
+          <thead><tr><th scope="col">得分条件</th><th scope="col">分 / 个</th><th scope="col">数量</th><th scope="col">小计</th></tr></thead>
+          <tbody id="score-items"></tbody>
+        </table></div>
+        <div class="card balance">
+          <p class="balance-label">单队总分</p>
+          <p class="total"><output id="score-total" aria-live="polite">0</output><span>分</span></p>
+          <button class="plain-button" id="clear-score" type="button">清空数量</button>
+          <div id="score-notes"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><span>ROBOCON · 女娲补天 · 技能挑战赛 V1</span><a class="source" href="ABUIABA9GAAgoczr1gYouqvNrAI.pdf" target="_blank" rel="noopener">打开规则 PDF <span aria-hidden="true">↗</span></a></div></footer>
+</body>
+</html>
